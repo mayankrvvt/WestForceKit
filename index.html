@@ -334,6 +334,11 @@ h2{
   object-fit:cover;
 }
 
+.video-status{
+  color:var(--mute);
+  margin:12px 0 0;
+}
+
 .vid .pl{
   width:76px;
   height:76px;
@@ -846,6 +851,8 @@ footer a{
 
         </div>
 
+        <p class="video-status" id="videoStatus" role="status" aria-live="polite" hidden></p>
+
       </div>
 
 
@@ -943,7 +950,7 @@ footer a{
         one shareable profile.
       </p>
 
-      <div class="vid" id="vidbox">
+      <div class="vid" id="vidbox" data-src="./downloads/WestForce%20Marketing%20Video.mp4">
 
         <div>
 
@@ -1494,9 +1501,7 @@ footer a{
 
 <script>
 
-// To show the video:
-// set data-src on #vidbox, e.g.
-// document.getElementById('vidbox').dataset.src='data:video/mp4;base64,...'
+// The video source is configured with data-src on #vidbox.
 
 (function(){
 
@@ -1505,10 +1510,48 @@ footer a{
 
   if(s){
 
-    b.innerHTML =
-      '<video controls playsinline src="' +
-      s +
-      '"></video>';
+    var video = document.createElement('video');
+    var status = document.getElementById('videoStatus');
+
+    video.controls = true;
+    video.playsInline = true;
+    video.src = s;
+    video.addEventListener('play', function(){
+      status.hidden = true;
+    });
+    b.replaceChildren(video);
+
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          video.muted = false;
+          video.play().catch(function(error){
+            if(error.name === 'NotAllowedError'){
+              video.muted = true;
+              video.play().then(function(){
+                status.textContent = 'Your browser blocked autoplay with sound. The video is playing muted; use the player controls to turn on sound.';
+                status.hidden = false;
+              }).catch(function(fallbackError){
+                if(fallbackError.name === 'NotAllowedError'){
+                  status.textContent = 'Your browser blocked autoplay. Press play to start the video.';
+                  status.hidden = false;
+                }else if(fallbackError.name !== 'AbortError'){
+                  console.error('WestForce marketing video could not start.', fallbackError);
+                }
+              });
+            }else if(error.name !== 'AbortError'){
+              status.textContent = 'The video could not start automatically. Press play to retry.';
+              status.hidden = false;
+              console.error('WestForce marketing video could not start.', error);
+            }
+          });
+        }else{
+          video.pause();
+        }
+      });
+    }, { threshold: 0 });
+
+    observer.observe(video);
 
   }
 

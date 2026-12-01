@@ -79,3 +79,15 @@ test('accepts the honeypot without storing contact data', async () => {
   assert.equal(response.status, 201);
   assert.equal(insertedContacts.length, 0);
 });
+
+test('serves the marketing video with a byte range for playback', async () => {
+  const response = await fetch(
+    `${baseUrl}/downloads/WestForce%20Marketing%20Video.mp4`,
+    { headers: { Range: 'bytes=0-9' } }
+  );
+
+  assert.equal(response.status, 206);
+  assert.equal(response.headers.get('content-type'), 'video/mp4');
+  assert.match(response.headers.get('content-range'), /^bytes 0-9\/\d+$/);
+  assert.equal((await response.arrayBuffer()).byteLength, 10);
+});

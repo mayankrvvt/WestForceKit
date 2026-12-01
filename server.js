@@ -23,6 +23,7 @@ const CONTENT_TYPES = {
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.pdf': 'application/pdf',
+  '.mp4': 'video/mp4',
   '.png': 'image/png',
   '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   '.svg': 'image/svg+xml',
@@ -167,17 +168,54 @@ async function serveStatic(request, response, pathname) {
     return;
   }
 
-  response.writeHead(200, {
-    'Content-Length': (await fs.promises.stat(filePath)).size,
+  const fileStats = await fs.promises.stat(filePath);
+  const rangeHeader = request.headers.range;
+  let status = 200;
+  let start = 0;
+  let end = fileStats.size - 1;
+  const headers = {
+    'Accept-Ranges': 'bytes',
+    'Content-Length': fileStats.size,
     'Content-Type': CONTENT_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream',
     'X-Content-Type-Options': 'nosniff'
-  });
+  };
+
+  if (rangeHeader) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(rangeHeader);
+    if (!match || fileStats.size === 0 || (!match[1] && !match[2])) {
+      response.writeHead(416, { 'Content-Range': `bytes */${fileStats.size}` });
+      response.end();
+      return;
+    }
+
+    if (match[1]) {
+      start = Number(match[1]);
+      end = match[2] ? Number(match[2]) : end;
+    } else {
+      const suffixLength = Number(match[2]);
+      start = Math.max(fileStats.size - suffixLength, 0);
+    }
+
+    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
+        start > end || start >= fileStats.size) {
+      response.writeHead(416, { 'Content-Range': `bytes */${fileStats.size}` });
+      response.end();
+      return;
+    }
+
+    end = Math.min(end, fileStats.size - 1);
+    status = 206;
+    headers['Content-Length'] = end - start + 1;
+    headers['Content-Range'] = `bytes ${start}-${end}/${fileStats.size}`;
+  }
+
+  response.writeHead(status, headers);
 
   if (request.method === 'HEAD') {
     response.end();
     return;
   }
-  fs.createReadStream(filePath).pipe(response);
+  fs.createReadStream(filePath, { start, end }).pipe(response);
 }
 
 function createServer(contactCollection) {

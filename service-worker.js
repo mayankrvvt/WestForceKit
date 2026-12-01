@@ -53,6 +53,11 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  if(request.headers.has('range') || url.pathname.toLowerCase().endsWith('.mp4')){
+    event.respondWith(fetch(request));
+    return;
+  }
+
   if(request.mode === 'navigate'){
     event.respondWith(
       fetch(request)
