@@ -401,7 +401,7 @@ h2{
 .steps{
   counter-reset:s;
   display:grid;
-  grid-template-columns:repeat(3,1fr);
+  grid-template-columns:repeat(5,1fr);
   gap:18px;
 }
 
@@ -429,6 +429,16 @@ h2{
 .steps p{
   margin:0;
   color:var(--mute);
+}
+
+@media(max-width:1050px){
+  .steps{
+    grid-template-columns:repeat(3,1fr);
+  }
+
+  .dl{
+    grid-template-columns:repeat(2,1fr);
+  }
 }
 
 .price{
@@ -482,6 +492,29 @@ h2{
   margin:6px 0;
 }
 
+.enterprise-plan{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  margin-top:20px;
+}
+
+.enterprise-plan h3{
+  font-size:24px;
+}
+
+.enterprise-plan p{
+  margin:8px 0 0;
+  color:var(--mute);
+}
+
+.enterprise-plan .btn{
+  flex:none;
+  cursor:pointer;
+  font:600 16px "Instrument Sans",system-ui,sans-serif;
+}
+
 
 /* ============================= */
 /* DOWNLOAD SECTION - FIXED      */
@@ -489,7 +522,7 @@ h2{
 
 .dl{
   display:grid;
-  grid-template-columns:repeat(3,1fr);
+  grid-template-columns:repeat(4,1fr);
   gap:18px;
   align-items:stretch;
 }
@@ -705,6 +738,11 @@ footer a{
   .price,
   .dl{
     grid-template-columns:1fr;
+  }
+
+  .enterprise-plan{
+    align-items:flex-start;
+    flex-direction:column;
   }
 
   .hero{
@@ -1156,10 +1194,24 @@ footer a{
         </div>
 
         <div>
+          <h3>Build your portfolio</h3>
+          <p>
+            Bring your resume, video, skills, certificates and credentials together in one professional profile.
+          </p>
+        </div>
+
+        <div>
           <h3>Set a passcode</h3>
           <p>
             Your portfolio link is protected. Only employers you share the
             passcode with can view it.
+          </p>
+        </div>
+
+        <div>
+          <h3>Get ready to share</h3>
+          <p>
+            Review your portfolio and make sure your professional story is ready for employers.
           </p>
         </div>
 
@@ -1260,6 +1312,14 @@ footer a{
 
       </div>
 
+      <div class="plan enterprise-plan">
+        <div>
+          <h3>Enterprise</h3>
+          <p>For organizations supporting more than 10 clients. Get white-labeled services, a branded app, and a dedicated HR Manager for training.</p>
+        </div>
+        <button class="btn" id="enterpriseContact" type="button">Contact us</button>
+      </div>
+
       <p style="color:var(--mute);margin-top:18px">
         All prices in CAD. One-time fee, no monthly subscription.
       </p>
@@ -1283,7 +1343,7 @@ footer a{
       </h2>
 
       <p class="lead">
-        Download the WestForce brochure and portfolio materials.
+        Download the WestForce brochure, portfolio materials and interview preparation guide.
       </p>
 
 
@@ -1351,6 +1411,26 @@ footer a{
           <a
             class="btn o"
             href="downloads/WestForce_Professional_Portfolio.pdf"
+            download
+          >
+            Download PDF
+          </a>
+
+        </div>
+
+        <div>
+
+          <h3>
+            Canada Interview Preparation Guide (PDF)
+          </h3>
+
+          <p>
+            Get ready for your next interview with the WestForce preparation guide.
+          </p>
+
+          <a
+            class="btn o"
+            href="downloads/WestForce_Canada_Interview_Preparation_Guide.pdf"
             download
           >
             Download PDF
@@ -1605,6 +1685,10 @@ footer a{
   });
 
   document.getElementById('heroTalkToUs').addEventListener('click', function(){
+    contactDialog.showModal();
+  });
+
+  document.getElementById('enterpriseContact').addEventListener('click', function(){
     contactDialog.showModal();
   });
 
